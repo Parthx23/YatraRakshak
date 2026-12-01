@@ -1,0 +1,321 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Core authenticated user account record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "role": { "type": "string", "enum": ["tourist", "police", "tourism", "admin"] },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "language", "createdAt"]
+    },
+    "TouristProfile": {
+      "title": "TouristProfile",
+      "description": "Extended traveller profile and privacy preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "nationality": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "bloodGroup": { "type": "string", "maxLength": 12 },
+        "medicalNotes": { "type": "string", "maxLength": 400 },
+        "locationConsent": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "dataRetentionDays": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "nationality", "locationConsent", "notificationsEnabled", "dataRetentionDays", "updatedAt"]
+    },
+    "TouristIdentity": {
+      "title": "TouristIdentity",
+      "description": "Digital Tourist ID metadata with non-PII verification hash.",
+      "type": "object",
+      "properties": {
+        "touristIdCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "nationality": { "type": "string", "maxLength": 80 },
+        "visitingRegion": { "type": "string", "maxLength": 120 },
+        "visitStartDate": { "type": "string", "maxLength": 32 },
+        "visitEndDate": { "type": "string", "maxLength": 32 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "revoked"] },
+        "issuingAuthority": { "type": "string", "maxLength": 120 },
+        "commitmentHash": { "type": "string", "maxLength": 128 },
+        "blockchainTxHash": { "type": "string", "maxLength": 128 },
+        "blockchainSimulated": { "type": "boolean" },
+        "issuedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["touristIdCode", "userId", "fullName", "nationality", "visitingRegion", "visitStartDate", "visitEndDate", "verificationStatus", "issuingAuthority", "commitmentHash", "blockchainSimulated", "issuedAt"]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "Registered tourist itinerary and destination window.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "destination": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "endDate": { "type": "string", "maxLength": 32 },
+        "accommodation": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["planned", "active", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "destination", "region", "startDate", "endDate", "status", "createdAt"]
+    },
+    "LocationHistory": {
+      "title": "LocationHistory",
+      "description": "Timestamped tourist GPS coordinate and geo-fence evaluation snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "speedKmh": { "type": "number" },
+        "zoneStatus": { "type": "string", "enum": ["safe", "warning", "danger"] },
+        "zoneName": { "type": "string", "maxLength": 120 },
+        "recordedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "lat", "lng", "zoneStatus", "recordedAt"]
+    },
+    "GeoFence": {
+      "title": "GeoFence",
+      "description": "Configurable circular or polygon safety zone.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "geometryType": { "type": "string", "enum": ["circle", "polygon"] },
+        "riskCategory": { "type": "string", "enum": ["safe", "warning", "danger"] },
+        "centerLat": { "type": "number" },
+        "centerLng": { "type": "number" },
+        "radiusMeters": { "type": "number" },
+        "polygonPoints": { "type": "array" },
+        "safetyInstructions": { "type": "string", "maxLength": 500 },
+        "isOfficial": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "city", "geometryType", "riskCategory", "centerLat", "centerLng", "safetyInstructions", "isOfficial", "active", "createdBy", "createdAt"]
+    },
+    "SafetyScore": {
+      "title": "SafetyScore",
+      "description": "Estimated tourist risk score (0-100) and contributing factors.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "score": { "type": "number" },
+        "riskLevel": { "type": "string", "enum": ["safe", "warning", "danger"] },
+        "zoneStatus": { "type": "string", "enum": ["safe", "warning", "danger"] },
+        "summary": { "type": "string", "maxLength": 300 },
+        "computedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "score", "riskLevel", "zoneStatus", "computedAt"]
+    },
+    "Alert": {
+      "title": "Alert",
+      "description": "Geo-fencing, anomaly detection, or safety advisory alert.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["geofence", "anomaly", "emergency", "advisory", "identity"] },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "zoneName": { "type": "string", "maxLength": 120 },
+        "resolved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "severity", "title", "message", "resolved", "createdAt"]
+    },
+    "Incident": {
+      "title": "Incident",
+      "description": "Emergency SOS incident synchronized between tourist and authorities.",
+      "type": "object",
+      "properties": {
+        "referenceId": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "touristName": { "type": "string", "maxLength": 120 },
+        "touristIdCode": { "type": "string", "maxLength": 32 },
+        "emergencyType": { "type": "string", "enum": ["medical", "threat", "accident", "lost", "other"] },
+        "severity": { "type": "string", "enum": ["medium", "high", "critical"] },
+        "status": { "type": "string", "enum": ["pending_delivery", "alert_sent", "acknowledged", "assistance_dispatched", "resolved"] },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "locationLabel": { "type": "string", "maxLength": 200 },
+        "assignedResponder": { "type": "string", "maxLength": 120 },
+        "resolutionNotes": { "type": "string", "maxLength": 500 },
+        "isDemoMode": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceId", "userId", "touristName", "emergencyType", "severity", "status", "lat", "lng", "locationLabel", "isDemoMode", "createdAt", "updatedAt"]
+    },
+    "IncidentUpdate": {
+      "title": "IncidentUpdate",
+      "description": "Immutable timeline event attached to an emergency incident.",
+      "type": "object",
+      "properties": {
+        "incidentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "touristUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending_delivery", "alert_sent", "acknowledged", "assistance_dispatched", "resolved"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "updatedByRole": { "type": "string", "enum": ["tourist", "police", "tourism", "admin", "system"] },
+        "updatedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["incidentId", "touristUserId", "status", "note", "updatedByRole", "updatedByName", "createdAt"]
+    },
+    "EmergencyContact": {
+      "title": "EmergencyContact",
+      "description": "Tourist emergency contact authorized for SOS or live location alerts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "relation": { "type": "string", "maxLength": 60 },
+        "phone": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "notifyOnSos": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "relation", "phone", "notifyOnSos", "createdAt"]
+    },
+    "LocationSharingSession": {
+      "title": "LocationSharingSession",
+      "description": "Explicitly consented, expiring, revocable live location sharing link.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "touristName": { "type": "string", "maxLength": 120 },
+        "shareToken": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contactNames": { "type": "array" },
+        "durationMinutes": { "type": "number" },
+        "active": { "type": "boolean" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "locationLabel": { "type": "string", "maxLength": 200 },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "touristName", "shareToken", "contactNames", "durationMinutes", "active", "lat", "lng", "expiresAt", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification item with read/unread tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["geofence", "anomaly", "emergency", "advisory", "identity"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "title", "body", "read", "createdAt"]
+    },
+    "AuthorityUser": {
+      "title": "AuthorityUser",
+      "description": "Authorized Police, Tourism, or Administrator operator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["police", "tourism", "admin"] },
+        "department": { "type": "string", "maxLength": 120 },
+        "badgeNumber": { "type": "string", "maxLength": 40 },
+        "jurisdiction": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "department", "jurisdiction", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable operational audit log for security and authority actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "enum": ["tourist", "police", "tourism", "admin"] },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetCollection": { "type": "string", "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorRole", "action", "targetCollection", "targetId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Authenticated user account metadata (strictly owner/admin read)."
+    },
+    "/touristProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/TouristProfile" },
+      "description": "Private tourist profile and privacy settings."
+    },
+    "/touristIdentities/{identityId}": {
+      "schema": { "$ref": "#/entities/TouristIdentity" },
+      "description": "Digital Tourist ID cards and verification hashes."
+    },
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "Registered tourist trips and itineraries."
+    },
+    "/locationHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/LocationHistory" },
+      "description": "GPS breadcrumbs and zone-entry history."
+    },
+    "/geoFences/{zoneId}": {
+      "schema": { "$ref": "#/entities/GeoFence" },
+      "description": "Circular and polygon geo-fence definitions."
+    },
+    "/safetyScores/{scoreId}": {
+      "schema": { "$ref": "#/entities/SafetyScore" },
+      "description": "Calculated 0-100 tourist safety score snapshots."
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/Alert" },
+      "description": "Geo-fencing, anomaly, and safety advisory alerts."
+    },
+    "/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/Incident" },
+      "description": "Emergency SOS incidents synchronized with authorities."
+    },
+    "/incidentUpdates/{updateId}": {
+      "schema": { "$ref": "#/entities/IncidentUpdate" },
+      "description": "Status timeline updates for incidents."
+    },
+    "/emergencyContacts/{contactId}": {
+      "schema": { "$ref": "#/entities/EmergencyContact" },
+      "description": "Tourist emergency contact lists."
+    },
+    "/locationSharingSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/LocationSharingSession" },
+      "description": "Consent-based expiring live location sharing sessions."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User and authority notification center items."
+    },
+    "/authorityUsers/{authorityId}": {
+      "schema": { "$ref": "#/entities/AuthorityUser" },
+      "description": "Police, Tourism Authority, and Admin operator directory."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Security and operational audit logs."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "YatraRakshak",
+  "description": "Smart Tourist Safety & Incident Response System with live GPS safety map, geo-fencing, Digital Tourist ID, Emergency SOS, AI multilingual safety assistant, and Police & Tourism Authority Command Dashboard.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
